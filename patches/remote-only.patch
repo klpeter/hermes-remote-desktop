@@ -1,8 +1,7 @@
 diff --git a/apps/desktop/electron/main.ts b/apps/desktop/electron/main.ts
-index 7dff5103c2..4818d84029 100644
 --- a/apps/desktop/electron/main.ts
 +++ b/apps/desktop/electron/main.ts
-@@ -4932,5 +4932,8 @@ async function ensureRuntime(
+@@ -4932,5 +4932,8 @@
    backend: ResolvedHermesBackend,
    assertStillOwned: () => void
  ): Promise<ResolvedHermesBackend> {
@@ -11,7 +10,7 @@ index 7dff5103c2..4818d84029 100644
 +  }
    localBackendLifecycle.assertCanStart()
    assertStillOwned()
-@@ -7504,7 +7507,7 @@ const hermesCloud = createHermesCloudRuntime({
+@@ -7504,7 +7507,7 @@
    fetchJson: (url, token, options) => fetchJson(url, token, options),
    openExternal: url => shell.openExternal(url),
    localGateway: () =>
@@ -20,7 +19,7 @@ index 7dff5103c2..4818d84029 100644
    startLocalGateway: () => localGatewayCall,
    readRegistry: readDesktopConnectionsRegistry,
    log: rememberLog
-@@ -9936,5 +9939,8 @@ async function ensureRegistryBackend(
+@@ -9936,6 +9939,9 @@
    const passive = Boolean(opts.passive)
    const registry = readDesktopConnectionsRegistry()
    const id = registryDialConnectionId(connectionId, registry.primary)
@@ -28,8 +27,9 @@ index 7dff5103c2..4818d84029 100644
 +    throw new Error('Local gateway disabled in Light mode')
 +  }
    const source = registry.connections.find(c => c.id === id)
+ 
    if (!source) {
-@@ -14132,5 +14138,5 @@ const localRouteForRoster = () =>
+@@ -14133,5 +14139,5 @@
  const rosterSourceDeferred = async connection =>
    ({
 -    local: () => shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), connection.id),
