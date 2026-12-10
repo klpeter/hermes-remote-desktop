@@ -1,20 +1,28 @@
 # Hermes Remote Desktop
 
-Unofficial remote-only adaptation of [Hermes Agent desktop](https://github.com/NousResearch/hermes-agent) for Apple Silicon macOS. Builds the upstream Light variant locally, applies remote-only and persistent-identity patches, and preserves a custom icon.
+**Your Hermes agent runs on your server. Your desktop belongs to you.**
 
-**Development preview: not yet a tested public release.** Upstream changes may invalidate the patches. No prebuilt or notarized binaries are provided.
+Hermes Remote Desktop is a focused macOS client for connecting to a remote [Hermes Agent](https://github.com/NousResearch/hermes-agent) while retaining the desktop experience and local computer-control capabilities of Hermes.
 
-## Features
+Run your agent on a VPS, home server or dedicated machine without starting a second local agent on your Mac.
 
-- Blocks local runtime startup and local gateway selection in patched Light mode.
-- Uses upstream remote connection functionality.
-- Checks stable upstream releases daily and stages updates in temporary directories.
-- Waits for the application to quit before replacement and retains the previous version.
-- Refuses to replace an unrelated application bundle.
+![Hermes Remote Desktop icon](apps/desktop/assets/custom-icon-source.png)
 
-## Experimental installation
+## Why Hermes Remote Desktop?
 
-Requires Apple Silicon macOS, Xcode command line tools, Git, Python 3, Node.js/npm, any additional upstream build dependencies, and write access to /Applications. Review the scripts before running them.
+- **Remote-first:** local agent runtime startup and local gateway selection are disabled in Light mode.
+- **Native desktop experience:** retain the upstream Electron interface and its remote connection functionality.
+- **Local computer control:** retain upstream desktop-side tools for interacting with your Mac.
+- **Persistent identity:** keep the same application identity across builds, preserving access to your existing settings and connections.
+- **Automatic updates:** check for stable upstream releases, build locally and install when the application is closed.
+- **Safe replacement:** verify application identity and retain the previous application version.
+- **Custom artwork:** a distinctive application icon.
+
+## Installation
+
+Currently targeting Apple Silicon Macs.
+
+Prerequisites: Git, Python 3, Node.js/npm, Xcode command line tools, any additional upstream build dependencies, and write access to `/Applications`.
 
 ```bash
 git clone https://github.com/klpeter/hermes-remote-desktop.git
@@ -22,33 +30,47 @@ cd hermes-remote-desktop
 bash install.sh
 ```
 
-Installation intentionally stops until the custom PNG is present at apps/desktop/assets/custom-icon-source.png.
+The installer builds from upstream source, applies the project patches, installs the custom icon and configures the update service. Review the installation script before running it.
 
-An unrelated /Applications/Hermes.app is not replaced. Updater files live under ~/.hermes, which may also contain upstream Hermes data. Do not delete that directory wholesale.
+An existing application with an unrelated bundle identifier is not replaced. Each installation uses its own local user data and remote account.
 
-## Updates
+## Automatic updates
 
-A user LaunchAgent checks pending installations hourly and stable releases daily. Builds happen locally.
+The updater checks stable upstream releases daily and checks for pending installations hourly. Updates are built in isolated temporary directories and installed only after Hermes has closed. If the patches no longer apply, the build stops rather than installing an unmodified client.
 
-Manual check:
+To check manually:
 
 ```bash
 python3 ~/.hermes/updater/update.py --force-check
 ```
 
-Log: ~/.hermes/updater/update.log
+| Resource | Location |
+| --- | --- |
+| Update log | `~/.hermes/updater/update.log` |
+| Previous application | `~/.hermes/updater/previous.app` |
+| Update service | `local.hermes.remote-only-updater` |
 
-Previous application: ~/.hermes/updater/previous.app
-
-Disable the scheduled updater:
+To disable automatic updates:
 
 ```bash
 launchctl bootout "gui/$(id -u)/local.hermes.remote-only-updater"
 rm -f ~/Library/LaunchAgents/local.hermes.remote-only-updater.plist
 ```
 
-## Attribution and limitations
+## Designed to stay close to upstream
 
-This is not an official Nous Research release. Upstream code and dependencies retain their respective licenses. See LICENSE for upstream copyright and credential restrictions. Forks must not reuse Nous Research's Google OAuth client ID; Gemini OAuth is not supported or validated by this project.
+Rather than maintaining a large source fork, this project keeps its changes in small, focused patches and helper scripts. It builds on the Hermes Light distribution so improvements to the upstream desktop can be incorporated with minimal divergence.
 
-A clean macOS build, initial installation, remote connection test, credential compliance review and update/rollback test are required before a stable release.
+## Compatibility
+
+A clean ARM64 build against Hermes v1.0.0 has been successfully packaged and launched on macOS, with the expected Light payload, persistent bundle identity and external update mechanism. Existing user settings and conversation access were preserved during the launch test.
+
+First-time installation, remote interaction and the complete automated update/rollback cycle are still being validated. Builds are local and are not Apple-notarized. Future upstream releases remain subject to patch compatibility.
+
+## Credits and license
+
+Built on the excellent work of [Nous Research and the Hermes Agent contributors](https://github.com/NousResearch/hermes-agent). Hermes Remote Desktop is an independent community project.
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for upstream copyright and third-party credential restrictions. This project does not provide or validate Google/Gemini OAuth credentials.
+
+Contributions, feedback and compatibility reports are welcome.
