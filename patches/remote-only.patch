@@ -1,0 +1,38 @@
+diff --git a/apps/desktop/electron/main.ts b/apps/desktop/electron/main.ts
+index 7dff5103c2..4818d84029 100644
+--- a/apps/desktop/electron/main.ts
++++ b/apps/desktop/electron/main.ts
+@@ -4932,5 +4932,8 @@ async function ensureRuntime(
+   backend: ResolvedHermesBackend,
+   assertStillOwned: () => void
+ ): Promise<ResolvedHermesBackend> {
++  if (isLightVariant()) {
++    throw new Error('Local runtime disabled in Light mode')
++  }
+   localBackendLifecycle.assertCanStart()
+   assertStillOwned()
+@@ -7504,7 +7507,7 @@ const hermesCloud = createHermesCloudRuntime({
+   fetchJson: (url, token, options) => fetchJson(url, token, options),
+   openExternal: url => shell.openExternal(url),
+   localGateway: () =>
+-    shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), LOCAL_CONNECTION_ID) ? null : localGatewayCall,
++    (isLightVariant() || shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), LOCAL_CONNECTION_ID)) ? null : localGatewayCall,
+   startLocalGateway: () => localGatewayCall,
+   readRegistry: readDesktopConnectionsRegistry,
+   log: rememberLog
+@@ -9936,5 +9939,8 @@ async function ensureRegistryBackend(
+   const passive = Boolean(opts.passive)
+   const registry = readDesktopConnectionsRegistry()
+   const id = registryDialConnectionId(connectionId, registry.primary)
++  if (isLightVariant() && id === LOCAL_CONNECTION_ID) {
++    throw new Error('Local gateway disabled in Light mode')
++  }
+   const source = registry.connections.find(c => c.id === id)
+   if (!source) {
+@@ -14132,5 +14138,5 @@ const localRouteForRoster = () =>
+ const rosterSourceDeferred = async connection =>
+   ({
+-    local: () => shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), connection.id),
++    local: () => isLightVariant() || shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), connection.id),
+     cloud: () => hermesCloud.machines.shouldDeferRoster(connection)
+   })[rosterSourceKind(connection)]?.() ?? false
