@@ -133,6 +133,8 @@ def build(tag):
         for patch in ('remote-only.patch', 'branding.patch'):
             run('git', '-C', repo, 'apply', '--check', H / patch)
             run('git', '-C', repo, 'apply', H / patch)
+        run('git', '-C', repo, 'add', '--', 'apps/desktop/electron/main.ts', 'apps/desktop/product-identity.cjs')
+        run('git', '-C', repo, '-c', 'user.name=Hermes Remote Desktop', '-c', 'user.email=build@localhost', 'commit', '-m', 'Apply remote-only and branding patches')
         run('/bin/bash', 'scripts/build-bundle.sh', '--variant', 'light', cwd=repo)
         stamp = json.loads((repo / 'apps/desktop/build/install-stamp.json').read_text())
         if stamp.get('payload') != 'light':
