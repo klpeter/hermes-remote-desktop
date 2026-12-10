@@ -2,7 +2,7 @@ diff --git a/apps/desktop/product-identity.cjs b/apps/desktop/product-identity.c
 index f4c072ed89..7c6550fa97 100644
 --- a/apps/desktop/product-identity.cjs
 +++ b/apps/desktop/product-identity.cjs
-@@ -51,14 +51,14 @@ const buildCommit = /^[a-f0-9]{40}$/.test(buildCommitEnv) ? buildCommitEnv.slice
+@@ -51,13 +51,13 @@ const buildCommit = /^[a-f0-9]{40}$/.test(buildCommitEnv) ? buildCommitEnv.slice
  if (/^commit\./.test(process.env.HERMES_PAYLOAD_TAG || '') && !buildCommit) {
    throw new Error('A commit build tag requires HERMES_BUILD_COMMIT (the commit identity)')
  }
