@@ -73,9 +73,12 @@ def install_pending():
     if running():
         log(f'{tag} ready; waiting for Hermes to quit.')
         return False
-    if not APP.is_dir():
+    if APP.is_symlink():
+        raise RuntimeError('Refusing to replace a symlink')
+    if APP.exists():
+        validate(APP)
+    elif '--initial-install' not in sys.argv:
         raise RuntimeError('Existing app missing; refusing automatic replacement')
-    validate(APP)
     # Copy to the target filesystem first. Never modify packaged code or re-sign.
     with tempfile.TemporaryDirectory(prefix='.hermes-install-', dir='/Applications') as td:
         stage = pathlib.Path(td) / 'Hermes.app'
@@ -85,6 +88,15 @@ def install_pending():
         if running():
             log('Hermes started during staging; will retry later.')
             return False
+        if not APP.exists():
+            if '--initial-install' not in sys.argv:
+                raise RuntimeError('Application disappeared during staging')
+            stage.rename(APP)
+            write(U / 'installed-version', tag)
+            shutil.rmtree(PENDING)
+            log(f'Installed {tag}')
+            return True
+        validate(APP)
         # Keep exactly one previous version; do not touch unrelated backups.
         if PREVIOUS.exists():
             shutil.rmtree(PREVIOUS)
@@ -149,7 +161,13 @@ def main():
         checked = U / 'last-check'
         if '--force-check' not in sys.argv and checked.exists() and checked.read_text().strip() == today:
             return
-        installed = (U / 'installed-version').read_text().strip()
+        installed_file = U / 'installed-version'
+        if not installed_file.exists() and '--initial-install' in sys.argv and not APP.exists():
+            tag = latest()
+            build(tag)
+            install_pending()
+            return
+        installed = installed_file.read_text().strip()
         tag = latest()
         log(f'Installed: {installed}; latest stable: {tag}')
         if version(tag) <= version(installed):
