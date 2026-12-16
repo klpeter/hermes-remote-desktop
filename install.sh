@@ -28,10 +28,9 @@ mkdir -p "$U" "$HOME/Library/LaunchAgents"
 chmod 700 "$U"
 DOMAIN="gui/$(id -u)"
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
-cp "$ROOT/patches/remote-only.patch" "$ROOT/patches/branding.patch" "$H/"
 cp "$ICON" "$H/custom-icon.png"
-cp "$ROOT/updater/update.py" "$ROOT/updater/mac-helper.swift" "$U/"
-chmod 600 "$U/update.py" "$U/mac-helper.swift"
+cp "$ROOT/patch_remote.py" "$ROOT/updater/update.py" "$ROOT/updater/mac-helper.swift" "$U/"
+chmod 600 "$U/patch_remote.py" "$U/update.py" "$U/mac-helper.swift"
 if [[ ! -e /Applications/Hermes.app ]]; then
     rm -f "$U/last-check" "$U/installed-version"
     "$PYTHON" "$U/update.py" --initial-install --force-check
