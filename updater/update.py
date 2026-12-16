@@ -130,11 +130,13 @@ def build(tag):
     with tempfile.TemporaryDirectory(prefix='hermes-client-build-') as td:
         repo = pathlib.Path(td) / 'source'
         run('git', 'clone', '--depth', '1', '--branch', tag, REPO, repo)
-        for patch in ('remote-only.patch', 'branding.patch'):
-            run('git', '-C', repo, 'apply', '--check', H / patch)
-            run('git', '-C', repo, 'apply', H / patch)
+        patcher = U / 'patch_remote.py'
+        if not patcher.is_file():
+            raise RuntimeError('Semantic patcher missing: ' + str(patcher))
+        run(sys.executable, patcher, repo)
+        run('git', '-C', repo, 'diff', '--check')
         run('git', '-C', repo, 'add', '--', 'apps/desktop/electron/main.ts', 'apps/desktop/product-identity.cjs')
-        run('git', '-C', repo, '-c', 'user.name=Hermes Remote Desktop', '-c', 'user.email=build@localhost', 'commit', '-m', 'Apply remote-only and branding patches')
+        run('git', '-C', repo, '-c', 'user.name=Hermes Remote Desktop', '-c', 'user.email=build@localhost', 'commit', '-m', 'Apply remote-only semantic patches')
         run('/bin/bash', 'scripts/build-bundle.sh', '--variant', 'light', cwd=repo)
         stamp = json.loads((repo / 'apps/desktop/build/install-stamp.json').read_text())
         if stamp.get('payload') != 'light':
