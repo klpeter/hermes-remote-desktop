@@ -30,13 +30,13 @@ cd hermes-remote-desktop
 bash install.sh
 ```
 
-The installer builds from upstream source, applies the project patches, installs the custom icon and configures the update service. Review the installation script before running it.
+The installer builds from upstream source, applies the project's fail-closed semantic source transformations, installs the custom icon and configures the update service. Review the installation script before running it.
 
 An existing application with an unrelated bundle identifier is not replaced. Each installation uses its own local user data and remote account.
 
 ## Automatic updates
 
-The updater checks stable upstream releases daily and checks for pending installations hourly. Updates are built in isolated temporary directories and installed only after Hermes has closed. If the patches no longer apply, the build stops rather than installing an unmodified client.
+The updater checks stable upstream releases daily and checks for pending installations hourly. Updates are built in isolated temporary directories and installed only after Hermes has closed. If an expected upstream source anchor changes or becomes ambiguous, the semantic patcher stops the build rather than installing a partially modified or unmodified client.
 
 To check manually:
 
@@ -59,11 +59,11 @@ rm -f ~/Library/LaunchAgents/local.hermes.remote-only-updater.plist
 
 ## Designed to stay close to upstream
 
-Rather than maintaining a large source fork, this project keeps its changes in small, focused patches and helper scripts. It builds on the Hermes Light distribution so improvements to the upstream desktop can be incorporated with minimal divergence.
+Rather than maintaining a large source fork or version-specific Git patches, this project applies small, validated semantic source transformations at build time. It builds on the Hermes Light distribution so improvements to the upstream desktop can be incorporated with minimal divergence.
 
 ## Compatibility
 
-A clean ARM64 build against Hermes v1.0.0 has been successfully packaged and launched on macOS, with the expected Light payload, persistent bundle identity and external update mechanism. Existing user settings and conversation access were preserved during the launch test.
+The remote-only transformations were revalidated against Hermes v1.0.5. The updater preserves the existing Light bundle identity while rebuilding from upstream source. Existing user settings and conversation access were preserved during the launch test.
 
 First-time installation, remote interaction and the complete automated update/rollback cycle are still being validated. Builds are local and are not Apple-notarized. Future upstream releases remain subject to patch compatibility.
 
