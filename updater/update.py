@@ -174,9 +174,11 @@ def main():
         installed = installed_file.read_text().strip()
         tag = latest()
         log(f'Installed: {installed}; latest stable: {tag}')
-        if version(tag) <= version(installed):
+        if version(tag) <= version(installed) and '--force-rebuild' not in sys.argv:
             write(checked, today)
             return
+        if '--force-rebuild' in sys.argv:
+            log(f'Force rebuild requested for {tag}')
         build(tag)
         write(checked, today)
         install_pending()
