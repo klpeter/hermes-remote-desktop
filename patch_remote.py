@@ -4,16 +4,6 @@ from pathlib import Path
 import argparse
 
 EDITS = {
-    "apps/desktop/electron/main.ts": [
-        ("): Promise<ResolvedHermesBackend> {\n  localBackendLifecycle.assertCanStart()",
-         "): Promise<ResolvedHermesBackend> {\n  if (isLightVariant()) {\n    throw new Error('Local runtime disabled in Light mode')\n  }\n  localBackendLifecycle.assertCanStart()"),
-        ("const id = registryDialConnectionId(connectionId, registry.primary)\n  const source = registry.connections.find(c => c.id === id)",
-         "const id = registryDialConnectionId(connectionId, registry.primary)\n  if (isLightVariant() && id === LOCAL_CONNECTION_ID) {\n    throw new Error('Local gateway disabled in Light mode')\n  }\n  const source = registry.connections.find(c => c.id === id)"),
-        ("local: () => shouldDeferLocalEnumeration(",
-         "local: () => isLightVariant() || shouldDeferLocalEnumeration("),
-        ("shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), LOCAL_CONNECTION_ID) ? null : localGatewayCall",
-         "(isLightVariant() || shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), LOCAL_CONNECTION_ID)) ? null : localGatewayCall"),
-    ],
     "apps/desktop/product-identity.cjs": [
         ("const displayName = buildCommit", "const displayName = light ? 'Hermes' : buildCommit"),
         ("const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : ''",
@@ -32,6 +22,10 @@ def transform(source, edits, path):
     return source
 
 def patch(repo):
+    # No functional patches; require the native Light guard before building.
+    native = (repo / "apps/desktop/electron/install-stamp.ts").read_text()
+    if "function assertLocalBackendAllowed" not in native or "Hermes Light is remote-only" not in native:
+        raise RuntimeError("Native Light remote-only guard missing; refusing build")
     prepared = []
     for path, edits in EDITS.items():
         p = repo / path
@@ -45,4 +39,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
     patch(parser.parse_args().checkout)
-    print("Remote-only and persistent Light identity patches applied.")
+    print("Native Light guard verified; persistent application identity preserved.")
